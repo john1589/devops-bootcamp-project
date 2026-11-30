@@ -1,6 +1,13 @@
 terraform {
   required_version = ">= 1.15"
 
+  backend "s3" {
+    bucket       = "devops-bootcamp-terraform-hazwan"
+    key          = "final-project/terraform.tfstate"
+    region       = "ap-southeast-1"
+    use_lockfile = true
+  }
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
