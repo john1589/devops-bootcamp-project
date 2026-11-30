@@ -27,3 +27,21 @@ variable "enable_nat_gateway" {
   type        = bool
   default     = false
 }
+
+variable "web_instance_type" {
+  description = "Instance type untuk Web Server"
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "controller_instance_type" {
+  description = "Instance type untuk Ansible Controller"
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "monitoring_instance_type" {
+  description = "Instance type untuk Monitoring Server"
+  type        = string
+  default     = "t3.small"
+}
