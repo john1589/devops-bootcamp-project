@@ -38,3 +38,24 @@ override.tf.json
 terraform.rc
 
 # End of https://www.toptal.com/developers/gitignore/api/terraform
+
+# SSH private keys
+*.pem
+*.key
+id_rsa
+id_ed25519
+devops-ansible-key
+
+# Terraform saved plans
+*tfplan*
+
+# Ansible generated inventory
+ansible/inventory.ini
+
+# Ansible temporary files
+*.retry
+
+# Environment secrets
+.env
+.env.*
+!.env.example
