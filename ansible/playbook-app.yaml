@@ -1,0 +1,55 @@
+---
+- name: Deploy application from private ECR
+  hosts: web
+  become: true
+
+  vars:
+    aws_region: ap-southeast-1
+    ecr_registry: "167769274087.dkr.ecr.ap-southeast-1.amazonaws.com"
+    ecr_repository: "devops-bootcamp/final-project-hazwan"
+    image_tag: "v1.0.0"
+    container_name: devops-ship
+
+  tasks:
+    - name: Ensure AWS CLI is installed
+      ansible.builtin.apt:
+        name: awscli
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Get ECR authentication token
+      ansible.builtin.command:
+        argv:
+          - aws
+          - ecr
+          - get-login-password
+          - --region
+          - "{{ aws_region }}"
+      register: ecr_token
+      changed_when: false
+      no_log: true
+
+
+    - name: Login to private ECR
+      community.docker.docker_login:
+        registry_url: "{{ ecr_registry }}"
+        username: AWS
+        password: "{{ ecr_token.stdout }}"
+        reauthorize: true
+      no_log: true
+
+    - name: Deploy application container
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ ecr_registry }}/{{ ecr_repository }}:{{ image_tag }}"
+        state: started
+        pull: missing
+        restart_policy: unless-stopped
+        published_ports:
+          - "80:80"
+
+    - name: Verify application
+      ansible.builtin.uri:
+        url: http://localhost
+        status_code: 200

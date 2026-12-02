@@ -37,3 +37,8 @@ output "monitoring_server_private_ip" {
 output "web_server_public_ip" {
   value = aws_eip.web_eip.public_ip
 }
+
+output "ecr_repository_url" {
+  description = "URL of the private ECR repository"
+  value       = aws_ecr_repository.app.repository_url
+}
