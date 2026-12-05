@@ -1,0 +1,7 @@
+---
+- name: Install Docker on manage servers
+  hosts: web:monitoring
+  become: true
+
+  roles:
+    - geerlingguy.docker

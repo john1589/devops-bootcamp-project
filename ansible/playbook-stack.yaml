@@ -1,0 +1,25 @@
+---
+- name: Deploy monitoring stack
+  hosts: monitoring
+  become: true
+
+  tasks:
+    - name: Create monitoring directory
+      ansible.builtin.file:
+        path: /opt/monitoring
+        state: directory
+
+    - name: Copy Prometheus configuration
+      ansible.builtin.copy:
+        src: prometheus.yaml
+        dest: /opt/monitoring/prometheus.yaml
+
+    - name: Copy Docker Compose configuration
+      ansible.builtin.copy:
+        src: compose.yaml
+        dest: /opt/monitoring/compose.yaml
+
+    - name: Start monitoring containers
+      ansible.builtin.command: docker compose up -d
+      args:
+        chdir: /opt/monitoring
