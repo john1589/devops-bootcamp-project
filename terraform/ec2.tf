@@ -16,7 +16,17 @@ module "web_server" {
 
   associate_public_ip_address = false
 
-  depends_on = [aws_iam_role_policy_attachment.ssm_policy]
+  root_block_device = {
+    size      = 16
+    type      = "gp3"
+    encrypted = true
+  }
+
+
+  depends_on = [
+    aws_iam_role_policy_attachment.web_ssm_policy,
+    aws_iam_role_policy.web_ecr_pull
+  ]
 }
 
 module "controller" {
@@ -36,6 +46,13 @@ module "controller" {
   iam_instance_profile = aws_iam_instance_profile.ssm_profile.name
 
   associate_public_ip_address = false
+
+
+  root_block_device = {
+    size      = 8
+    type      = "gp3"
+    encrypted = true
+  }
 
   depends_on = [aws_iam_role_policy_attachment.ssm_policy]
 }
@@ -66,6 +83,12 @@ module "monitoring_server" {
   iam_instance_profile = aws_iam_instance_profile.ssm_profile.name
 
   associate_public_ip_address = false
+
+  root_block_device = {
+    size      = 16
+    type      = "gp3"
+    encrypted = true
+  }
 
   depends_on = [aws_iam_role_policy_attachment.ssm_policy]
 }
