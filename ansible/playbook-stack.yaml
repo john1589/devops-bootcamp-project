@@ -20,6 +20,14 @@
         dest: /opt/monitoring/compose.yaml
 
     - name: Start monitoring containers
-      ansible.builtin.command: docker compose up -d
+      ansible.builtin.command: docker compose --progress plain up -d
       args:
         chdir: /opt/monitoring
+      register: compose_result
+      changed_when: >
+        'Created' in compose_result.stderr or
+        'Recreated' in compose_result.stderr or
+        'Started' in compose_result.stderr or
+        'Created' in compose_result.stdout or
+        'Recreated' in compose_result.stdout or
+        'Started' in compose_result.stdout
