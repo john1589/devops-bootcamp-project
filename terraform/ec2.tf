@@ -14,8 +14,6 @@ module "web_server" {
 
   iam_instance_profile = aws_iam_instance_profile.web_profile.name
 
-  associate_public_ip_address = false
-
   root_block_device = {
     size      = 16
     type      = "gp3"
