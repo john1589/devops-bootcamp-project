@@ -1,3 +1,4 @@
+
 ---
 - name: Deploy application from private ECR
   hosts: web
@@ -11,17 +12,47 @@
     container_name: devops-ship
 
   tasks:
-    - name: Ensure AWS CLI is installed
+    - name: Check AWS CLI installation
+      ansible.builtin.stat:
+        path: /usr/local/bin/aws
+      register: aws_cli
+
+    - name: Ensure unzip is installed
       ansible.builtin.apt:
-        name: awscli
+        name: unzip
         state: present
         update_cache: true
         cache_valid_time: 3600
+      when: not aws_cli.stat.exists
+
+    - name: Download AWS CLI v2 installer
+      ansible.builtin.get_url:
+        url: https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip
+        dest: /tmp/awscliv2.zip
+        mode: "0644"
+      when: not aws_cli.stat.exists
+
+    - name: Extract AWS CLI installer
+      ansible.builtin.unarchive:
+        src: /tmp/awscliv2.zip
+        dest: /tmp
+        remote_src: true
+      when: not aws_cli.stat.exists
+
+    - name: Install AWS CLI v2
+      ansible.builtin.command: /tmp/aws/install
+      args:
+        creates: /usr/local/bin/aws
+      when: not aws_cli.stat.exists
+
+    - name: Verify AWS CLI installation
+      ansible.builtin.command: /usr/local/bin/aws --version
+      changed_when: false
 
     - name: Get ECR authentication token
       ansible.builtin.command:
         argv:
-          - aws
+          - /usr/local/bin/aws
           - ecr
           - get-login-password
           - --region
@@ -29,7 +60,6 @@
       register: ecr_token
       changed_when: false
       no_log: true
-
 
     - name: Login to private ECR
       community.docker.docker_login:
