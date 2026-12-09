@@ -1,3 +1,4 @@
+
 ---
 name: Terraform CI
 
@@ -69,7 +70,13 @@ jobs:
 
       - name: Terraform Plan
         run: |
-          terraform plan -input=false -no-color \
+          if terraform plan -input=false -no-color \
             -lock-timeout=60s \
-            -var="enable_nat_gateway=true" > /tmp/terraform-plan.log 2>&1
-          echo "Terraform plan completed successfully"
+            -var="enable_nat_gateway=true" \
+            > /tmp/terraform-plan.log 2>&1; then
+            echo "Terraform plan completed successfully"
+          else
+            echo "::error::Terraform plan failed"
+            grep -A 15 '^Error:' /tmp/terraform-plan.log || true
+            exit 1
+          fi
